@@ -214,6 +214,8 @@ export type Database = {
       }
       user_profiles: {
         Row: {
+          username: string | null
+          avatar_path: string | null
           activity_factor: number | null
           age: number | null
           created_at: string
@@ -223,6 +225,8 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          username?: string | null
+          avatar_path?: string | null
           activity_factor?: number | null
           age?: number | null
           created_at?: string
@@ -232,6 +236,8 @@ export type Database = {
           user_id: string
         }
         Update: {
+          username?: string | null
+          avatar_path?: string | null
           activity_factor?: number | null
           age?: number | null
           created_at?: string

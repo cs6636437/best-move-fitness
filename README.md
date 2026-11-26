@@ -1,32 +1,47 @@
 # BEST Fitness
 
-แอปต้นแบบ Next.js สำหรับวางแผนการฝึก ออกแบบโปรแกรมเอง ติดตามข้อมูลร่างกาย และบันทึกแผนโภชนาการ ออกแบบจาก Figma BEST และเอกสาร `REQUIREMENTS.md`
+The current BEST web app. Canonical repository: https://github.com/cs6636437/best-move-fitness
 
-## เปิดใน VS Code
+## Run
 
-1. ติดตั้ง Node.js รุ่น LTS ที่รองรับ Next.js 16
-2. เปิดโฟลเดอร์นี้ใน VS Code
-3. เปิด Terminal แล้วรัน `npm install`
-4. รัน `npm run dev` และเปิด `http://localhost:3000`
+Requires Node.js 20.9 or later.
 
-หากยังไม่ตั้งค่า Supabase แอปทำงานในโหมดทดลองและเก็บข้อมูลในเบราว์เซอร์ปัจจุบัน
+1. Run `npm ci`.
+2. Copy `.env.example` to `.env.local` and set the Supabase URL and publishable key.
+3. Run `npm run dev`, then open http://localhost:3000.
 
-## ต่อ Supabase
+For a production build, run `npm run build` followed by `npm start`.
+Use `npm run lint` and `npx tsc --noEmit` for static checks.
 
-1. สร้างโปรเจกต์ Supabase
-2. คัดลอก `.env.example` เป็น `.env.local` แล้วกรอก Project URL และ Publishable key จากหน้า Connect ของโปรเจกต์
-3. schema หลักถูกติดตั้งในโปรเจกต์ Supabase `BESTDB` แล้ว; หากตั้งค่าโปรเจกต์ใหม่ ให้รัน SQL ใน `supabase/migrations/20261114160402_best_fitness_core_schema.sql` ผ่าน Supabase SQL Editor
-4. รีสตาร์ต dev server แล้วสมัคร/ลงชื่อเข้าใช้จากแท็บ Profile
+## Features
 
-อย่าใส่ Secret/service-role key ในตัวแปร `NEXT_PUBLIC_*` หรือในแอปฝั่งเบราว์เซอร์ ตารางข้อมูลเปิดใช้ RLS และจำกัดแถวตาม `auth.uid()` แล้ว
+- Loading screen and account sign-in before entering the app
+- Email or unique username sign-in; editable name and private profile photo
+- Program previews, saved plans, and a custom builder with 64 exercise choices
+- Workout calendar, session timer, completed sets, and progress summaries
+- Body measurements and an optional tape-measure body-fat calculator
+- Estimated calories, macros, and meal plans
+- Exercise video buttons search YouTube Shorts in a new tab
 
-## สิ่งที่ทำงานในต้นแบบ
+## Supabase
 
-- แดชบอร์ดฝึกตามหน้าจอ Figma พร้อมสรุปโปรแกรมและเช็กลิสต์เซต
-- สร้างโปรแกรมเองจากรายการท่าและแก้เซต/น้ำหนัก/จำนวนครั้ง
-- ตัวช่วยสร้างแผนฝึกแบบ AI จำลองในเครื่อง (ยังไม่ได้เรียกโมเดล AI ภายนอก)
-- บันทึกข้อมูลร่างกายและดูรายการย้อนหลัง
-- แบบสอบถามโภชนาการและสร้างตัวอย่างแผนรายวัน
-- โหมดทดลองแบบ localStorage หรือบันทึกข้อมูลผ่าน Supabase เมื่อเชื่อมต่อและลงชื่อเข้าใช้
+The app uses BESTDB (`sblfzisqwmskwwlqdrim`). The project must be active for sign-in and data access.
 
-ค่าพลังงานและสารอาหารเป็นค่าตัวอย่างสำหรับต้นแบบ ไม่ใช่คำแนะนำทางการแพทย์หรือโภชนาการที่ผ่านการรับรอง
+For a new database, apply these SQL files in order:
+
+1. `supabase/migrations/20261114160402_best_fitness_core_schema.sql`
+2. `supabase/usernames-and-avatars.sql`
+
+The second file adds unique usernames, the signup trigger, a private avatars bucket, and username-login rate limiting. These files have already been applied to BESTDB; do not reapply them there.
+
+Deploy `supabase/functions/username-login/index.ts` with JWT verification disabled: this endpoint authenticates the supplied username and password itself before returning a session. Its service-role key stays inside Supabase; never put a secret key in browser code or a `NEXT_PUBLIC_` variable.
+
+The function accepts browser origins from `APP_ORIGINS`, a comma-separated allowlist. It defaults to `http://localhost:3000,http://127.0.0.1:3000`. Add the actual HTTPS app origin when hosting the app. Configure Auth Site URL and redirect URLs for that host as well.
+
+All application tables and profile photos use account-scoped access policies. The app requires sign-in; browser preferences and cached workout history are scoped to the signed-in account.
+
+## Data handling
+
+Save errors keep the editor open for retry and do not report success. Program creation cleans up its newly inserted rows if an exercise or set insert fails. The selected program is retained across data reloads. Body measurements on the same day are ordered newest first.
+
+Body-fat and nutrition results are estimates. The app includes method notes and source links.

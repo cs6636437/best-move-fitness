@@ -1,5 +1,5 @@
-import FitnessApp from "@/components/FitnessApp";
+import AppEntry from "@/components/AppEntry";
 
 export default function Home() {
-  return <FitnessApp />;
+  return <AppEntry />;
 }
