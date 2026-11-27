@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.96.0";
 const headers = { "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Content-Type": "application/json", "Cache-Control": "no-store" };
 Deno.serve(async req => {
  const origin=req.headers.get("origin") ?? "";
- const allowedOrigins=(Deno.env.get("APP_ORIGINS") ?? "http://localhost:3000,http://127.0.0.1:3000").split(",");
+ const allowedOrigins=(Deno.env.get("APP_ORIGINS") ?? "http://localhost:3000,http://127.0.0.1:3000,https://best-move-fitness.vercel.app").split(",");
  if(origin && !allowedOrigins.includes(origin)) return new Response("Forbidden",{status:403});
  const responseHeaders={...headers,"Access-Control-Allow-Origin":origin,"Vary":"Origin"};
  const reply=(body: unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:responseHeaders});
